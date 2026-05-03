@@ -1,19 +1,18 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
-// Icons as simple emoji — clean and no extra libraries needed
 const links = [
-  { path: '/',            label: 'Dashboard',       icon: '📊', roles: ['pharmacist','manager','doctor','ward_incharge'] },
-  { path: '/medicines',   label: 'Medicines',        icon: '💊', roles: ['pharmacist','manager','doctor','ward_incharge'] },
-  { path: '/medicines/add', label: 'Add Medicine',  icon: '➕', roles: ['pharmacist','manager'] },
-  { path: '/issuances',   label: 'Issuances',        icon: '📦', roles: ['pharmacist','manager'] },
-  { path: '/alerts',      label: 'Alerts',           icon: '🔔', roles: ['pharmacist','manager'] },
-  { path: '/reports',     label: 'Reports',          icon: '📄', roles: ['manager'] },
-  { path: '/users',       label: 'Users',            icon: '👥', roles: ['manager'] },
-  { path: '/audit-log',   label: 'Audit Log',        icon: '📋', roles: ['manager'] },
+  { path: '/',              label: 'Dashboard',   icon: '📊', roles: ['pharmacist','manager','doctor','ward_incharge'] },
+  { path: '/medicines',     label: 'Medicines',   icon: '💊', roles: ['pharmacist','manager','doctor','ward_incharge'] },
+  { path: '/medicines/add', label: 'Add Medicine',icon: '➕', roles: ['pharmacist','manager'] },
+  { path: '/issuances',     label: 'Issuances',   icon: '📦', roles: ['pharmacist','manager'] },
+  { path: '/alerts',        label: 'Alerts',      icon: '🔔', roles: ['pharmacist','manager'] },
+  { path: '/reports',       label: 'Reports',     icon: '📄', roles: ['manager'] },
+  { path: '/users',         label: 'Users',       icon: '👥', roles: ['manager'] },
+  { path: '/audit-log',     label: 'Audit Log',   icon: '📋', roles: ['manager'] },
 ]
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen, onClose }) {
   const { profile, signOut } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
@@ -23,8 +22,7 @@ export default function Sidebar() {
     navigate('/login')
   }
 
-  // Only show links the current role is allowed to see
-  const visibleLinks = links.filter(link => 
+  const visibleLinks = links.filter(link =>
     profile && link.roles.includes(profile.role)
   )
 
@@ -38,7 +36,26 @@ export default function Sidebar() {
   const roleColor = roleColors[profile?.role] || '#1a5c3a'
 
   return (
-    <div style={styles.sidebar}>
+    <div
+      className={`sidebar ${isOpen ? 'sidebar-open' : ''}`}
+      style={{
+        width: '220px',
+        minHeight: '100vh',
+        background: 'white',
+        borderRight: '1px solid #eee',
+        display: 'flex',
+        flexDirection: 'column',
+        padding: '20px 0',
+        flexShrink: 0,
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        bottom: 0,
+        overflowY: 'auto',
+        zIndex: 1000,
+        transition: 'transform 0.3s ease',
+      }}
+    >
       {/* Logo */}
       <div style={styles.logo}>
         <span style={{ fontSize:'22px', fontWeight:'700', color: roleColor }}>PIMS</span>
@@ -61,6 +78,7 @@ export default function Sidebar() {
             <Link
               key={link.path}
               to={link.path}
+              onClick={onClose}
               style={{
                 ...styles.link,
                 background: isActive ? roleColor : 'transparent',
@@ -74,7 +92,7 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* Sign out button */}
+      {/* Sign out */}
       <button onClick={handleSignOut} style={styles.signOut}>
         🚪 Sign Out
       </button>
@@ -83,21 +101,6 @@ export default function Sidebar() {
 }
 
 const styles = {
-  sidebar: {
-    width: '220px',
-    minHeight: '100vh',
-    background: 'white',
-    borderRight: '1px solid #eee',
-    display: 'flex',
-    flexDirection: 'column',
-    padding: '20px 0',
-    flexShrink: 0,
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    overflowY: 'auto',
-  },
   logo: {
     padding: '0 20px 16px', borderBottom: '1px solid #eee',
     display: 'flex', flexDirection: 'column', gap: '2px',
@@ -119,15 +122,10 @@ const styles = {
     fontSize: '13px', fontWeight: '500', transition: 'all 0.15s',
   },
   signOut: {
-   margin: '12px 12px 20px',
-   padding: '10px 12px',
-   background: 'none',
-   border: '1px solid #eee',
-   borderRadius: '8px',
-   cursor: 'pointer',
-   fontSize: '13px',
-   color: '#888',
-   textAlign: 'left',
-   width: 'calc(100% - 24px)',
+    margin: '12px 12px 20px', padding: '10px 12px',
+    background: 'none', border: '1px solid #eee',
+    borderRadius: '8px', cursor: 'pointer',
+    fontSize: '13px', color: '#888',
+    textAlign: 'left', width: 'calc(100% - 24px)',
   }
 }
